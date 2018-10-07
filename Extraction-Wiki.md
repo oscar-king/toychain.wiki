@@ -80,4 +80,36 @@ This file contains the `hashT` and `hashB` functions. Originally the hash functi
 
 ### Implementations.ml
 
-To do
+This file implements many of the functions that needed to be realised from the `Parameters.v` file. Some are trivially implemented at the moment but the ones that may require a little explanation are `mkProof` and `fcr`.
+
+`mkProof` makes a tuple of the inputs and computes a hash of them. This hash is then compared against a randomly generated number. If the hash is larger then the proof tuple is returned, else `None` is returned.
+
+`fcr` compares the hashes of two blockchains returning `true` if the first blockchain inputted has a larger hash.
+
+***
+
+The following files haven't been linked to the build yet because all issues with the extracted code (such as realisation of axioms) needs to be dealt with. To integrate it these files into the build would just require amending the types (such as address) used to the nearly isomorphic types in the extracted code.
+
+* `Runner.ml`
+* `Wrappers.ml`
+* `Shim.ml`
+
+### Runner.ml
+
+This file contains the high level function `node_run` and its helper function `aux`. `node_run` is just a driver function for the node. It calls the required send or receive wrapper functions.
+
+### Wrappers.ml
+
+This file contains the two main wrapper functions responsible for sending or receiving packets:
+
+* `send_action_wrapper`
+* `tryrecv_action_wrapper`
+
+`send_action_wrapper` is currently pretty much an empty wrapper, but it was kept due to the flexibility it gives if additional actions need to be made when sending a packet.
+
+`tryrecv_action_wrapper` is a more complex function. It first checks for new connections and afterwards gathers all file descriptors, including any new ones. `select` is used to get those file descriptors that are ready for reading, these packets are then read (if possible).
+
+### Shim.ml
+
+This file contains the lower level Unix operations that need to be handled to perform networking operations. However, this file will need to be amended slightly to use extracted types and functions instead of the dummy ones currently used. A clear example of this would the `lstate` instead of `coq_State`. 
+
