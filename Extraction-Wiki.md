@@ -111,3 +111,10 @@ This file contains the two main wrapper functions responsible for sending or rec
 
 This file contains the lower level Unix operations that need to be handled to perform networking operations. However, this file will need to be amended slightly to use extracted types and functions instead of the dummy ones currently used. A clear example of this would the `lstate` instead of `coq_State`. 
 
+`setup` sets up a socket on a node that this node is listening on.
+
+`send_chunk` and `receive_chunck` are the lowest level functions dealing with like their name suggests, relaying buffers.
+
+`send_packet` and `recv_packet` appropriately marshals or un-marshals packets and uses `send_chunk` or `receive_chunck` to relay.
+
+`recv_msg` is slightly higher level function which takes a received packet and appropriately processes the message depending on it's type. When the shim is fully integrated this function may disappear due to the overlap with `procMsg` however it might still be needed to perform auxiliary tasks.
