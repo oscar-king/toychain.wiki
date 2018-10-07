@@ -1,0 +1,83 @@
+Welcome to the toychain wiki!
+
+# Extraction Branch
+
+In the following section I will discuss the developments to the project in the extraction branch and what still needs to be done.
+
+Compared to `master` the `extraction` branch has been refactored slightly and has few additional files.
+
+## Structures Folder
+
+This folder contains two additional files compared to the `master` branch, these are:
+* `Parameters.v`
+* `Canonicals.v`
+
+### Canonicals.v
+
+This file contains all the types that needed to be defined before extraction due to the fact that they are of type ordType/finType/eqType which causes them to extract as:
+
+`let example = exampleImplementation` 
+
+however because these are types they should be:
+
+`type example = exampleImplementation`
+
+If this either isn't an issue or can be remedied another way, it would offer more implementation flexibility. However the flip side is that it decreases the size of the trusted codebase.
+
+### Parameters.v
+
+This file just contains all the other parameters taken from the `Forests.v` file that need to be realised either during extraction or extracted to a defined value in OCaml. Originally these parameters were refactored out of the `Forests.v` file because the idea was to define some of them in Coq, thus the separate file would allow for tidier code. Although this is now not the case it was left as is for the same reason.
+
+***
+
+Small code changes have also been made throughout the file compared to the equivalent sections in the `Forests.v` file in `master`. These changes are of the form:
+
+`exampleType` --> `[someType of exampleType]` or `exampleType_someType` where `someType` is `eqType, finType, ordType` etc.
+
+### Forests.v
+
+All the parameters have been removed from this file however the rest of the file is the same.
+
+## Systems Folder
+
+Only minor changes in this folder. Mainly adding the dependencies to the `Canonicals.v` and `Parameters.v` file however some other small changes were made.
+
+### States.v
+
+On line 12, the definition for `Address_ordMixin` was changed from `fin_ordMixin Address` to `fin_ordMixin Address_finType`. In similar fashion the definition of `initState` was changed to use `[ordType of Address]`.
+
+These changes were made to fix type errors upon compilation.
+
+### Network.v
+
+For the same reason as in States.v, `Address` was changed on lines 92, 93, and 94 to `Address_ordType`.
+
+## Extraction Folder
+
+This folder contains two sections, the `Extraction.v` file in the main folder and the `Extracted` sub-folder in which all the extracted files are put. 
+
+### Extraction.v
+
+`Require Import ExtrOcamlBasic ExtrOcamlString.` this line is needed to extract certain Coq primitives to OCaml correctly.
+
+`Extraction Inline ssrbool.SimplPred.` this line solves an issue where the implementation of the extracted ssrbool.ml does not match the interface. The same line is used in the DiSel project to address the same issue.
+
+`Extract Constant someIdentifier => "Something.example".` This line extracts `someIdentifier` as _Something.example_ in the OCaml code.
+
+`Extract Inlined Constant someIdentifier => "Something.example".` Some of the parameters were extracted like this because a similar implementation - interface mismatch error occurred when trying to build.
+
+`Separate Extraction procMsg procInt initWorld.` This line recursively extracts the functions `procMsg, procInt, initWorld` and places the dependencies in separate files, instead of one large file. 
+
+## Shims Folder
+
+### Hashes.ml
+
+This file contains the `hashT` and `hashB` functions. Originally the hash functions were also in the `Implementations.ml` file however they needed to be separated to remove circular dependencies.
+
+`hashT` currently uses the `Hashtbl.hash` function to hash a transaction and returns a string of the hash.
+
+`hashB` does much the same as `hashT` however if the block has a `prevBlockHash` of `0000000` it returns `"0000000"`.
+
+### Implementations.ml
+
+To do
