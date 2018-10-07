@@ -1,5 +1,3 @@
-Welcome to the toychain wiki!
-
 # Extraction Branch
 
 In the following section I will discuss the developments to the project in the extraction branch and what still needs to be done.
